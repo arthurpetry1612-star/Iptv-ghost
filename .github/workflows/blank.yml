@@ -14,7 +14,7 @@ jobs:
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Configurar Java
         uses: actions/setup-java@v4
@@ -27,17 +27,18 @@ jobs:
 
       - name: Instalar e preparar Capacitor Android
         run: |
-          APP_DIR=$(dirname "$(find . -maxdepth 3 -name package.json -not -path '*/node_modules/*' | head -n 1)")
-          echo "Pasta do projeto encontrada: $APP_DIR"
+          PKG_PATH=$(find . -name package.json -not -path '*/node_modules/*' | head -n 1)
+          APP_DIR=$(dirname "$PKG_PATH")
           cd "$APP_DIR"
           npm install
-          npm run build
+          npx vite build
           npx cap add android || true
           npx cap sync android
 
       - name: Gerar APK
         run: |
-          APP_DIR=$(dirname "$(find . -maxdepth 3 -name package.json -not -path '*/node_modules/*' | head -n 1)")
+          PKG_PATH=$(find . -name package.json -not -path '*/node_modules/*' | head -n 1)
+          APP_DIR=$(dirname "$PKG_PATH")
           cd "$APP_DIR/android"
           chmod +x ./gradlew
           ./gradlew assembleDebug
