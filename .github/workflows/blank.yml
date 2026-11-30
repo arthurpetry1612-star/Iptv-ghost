@@ -1,0 +1,46 @@
+name: Criar APK do Ghost IPTV
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Aceitar licencas Android
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
+      - name: Instalar e preparar Capacitor Android
+        run: |
+          cd ghost-iptv
+          npm install
+          npm run build
+          npx cap add android || true
+          npx cap sync android
+
+      - name: Gerar APK
+        run: |
+          cd ghost-iptv/android
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+
+      - name: Salvar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ghost-IPTV-APK
+          path: ghost-iptv/android/app/build/outputs/apk/debug/*.apk
