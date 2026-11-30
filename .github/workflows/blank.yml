@@ -27,7 +27,9 @@ jobs:
 
       - name: Instalar e preparar Capacitor Android
         run: |
-          cd ghost-iptv
+          APP_DIR=$(dirname "$(find . -maxdepth 3 -name package.json -not -path '*/node_modules/*' | head -n 1)")
+          echo "Pasta do projeto encontrada: $APP_DIR"
+          cd "$APP_DIR"
           npm install
           npm run build
           npx cap add android || true
@@ -35,7 +37,8 @@ jobs:
 
       - name: Gerar APK
         run: |
-          cd ghost-iptv/android
+          APP_DIR=$(dirname "$(find . -maxdepth 3 -name package.json -not -path '*/node_modules/*' | head -n 1)")
+          cd "$APP_DIR/android"
           chmod +x ./gradlew
           ./gradlew assembleDebug
 
@@ -43,4 +46,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Ghost-IPTV-APK
-          path: ghost-iptv/android/app/build/outputs/apk/debug/*.apk
+          path: "**/app/build/outputs/apk/debug/*.apk"
+          
